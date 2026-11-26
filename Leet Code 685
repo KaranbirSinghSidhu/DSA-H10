@@ -1,0 +1,52 @@
+class Solution {
+    public int[] findRedundantDirectedConnection(int[][] edges) {
+        int n = edges.length;
+        int[] parent = new int[n + 1];
+        int[] cand1 = null;
+        int[] cand2 = null;
+
+        for (int[] edge : edges) {
+            int u = edge[0];
+            int v = edge[1];
+
+            if (parent[v] != 0) {
+                cand1 = new int[]{parent[v], v}; // First edge into v
+                cand2 = new int[]{u, v};         // Second (later) edge into v
+                break;
+            }
+            parent[v] = u;
+        }
+
+        for (int i = 1; i <= n; i++) {
+            parent[i] = i;
+        }
+
+        for (int[] edge : edges) {
+            if (cand2 != null && edge[0] == cand2[0] && edge[1] == cand2[1]) {
+                continue;
+            }
+
+            int u = edge[0];
+            int v = edge[1];
+            int rootU = find(u, parent);
+
+            // Since v hasn't had its parent assigned yet in DSU (except via cand1),
+            // if rootU == v, adding u -> v creates a cycle
+            if (rootU == v) {
+                return cand1 != null ? cand1 : edge;
+            }
+
+            parent[v] = rootU;
+        }
+
+        return cand2;
+    }
+
+    private int find(int node, int[] parent) {
+        while (parent[node] != node) {
+            parent[node] = parent[parent[node]]; // Path halving
+            node = parent[node];
+        }
+        return node;
+    }
+}
